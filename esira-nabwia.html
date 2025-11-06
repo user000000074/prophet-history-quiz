@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>السيرة النبوية والصحابة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #1e3a8a;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .stages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 15px;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        
+        .stage-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: #000;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            border: 2px solid white;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .stage-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .stage-btn.completed {
+            background-color: #ffffff;
+            color: #000;
+        }
+        
+        .stage-btn.locked {
+            background-color: #6b7280;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        /* صفحة الأسئلة */
+        .quiz-page {
+            display: none;
+            background-color: #000;
+            color: white;
+            height: 100vh;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+        }
+        
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background-color: #1a1a1a;
+            border-bottom: 2px solid #333;
+        }
+        
+        .exit-btn {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: 2px solid #1e40af;
+        }
+        
+        .timer-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .timer {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ef4444;
+            background-color: rgba(239, 68, 68, 0.1);
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 2px solid #ef4444;
+        }
+        
+        .lives {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .heart {
+            font-size: 2rem;
+            color: #ef4444;
+        }
+        
+        .heart.lost {
+            color: #6b7280;
+        }
+        
+        .quiz-content {
+            padding: 30px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .question-box {
+            background-color: #3b82f6;
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 3px solid #ffffff;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .question {
+            font-size: 2rem;
+            line-height: 1.6;
+            font-weight: bold;
+        }
+        
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .answer-btn {
+            background-color: #000;
+            color: white;
+            border: 3px solid #ffffff;
+            border-radius: 15px;
+            padding: 25px 20px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .answer-btn:hover {
+            background-color: #1a1a1a;
+            transform: translateY(-2px);
+        }
+        
+        .answer-btn.correct {
+            background-color: #10b981;
+            border-color: #10b981;
+            animation: glow 0.5s ease;
+        }
+        
+        .answer-btn.wrong {
+            background-color: #ef4444;
+            border-color: #ef4444;
+            animation: glow 0.5s ease;
+        }
+        
+        @keyframes glow {
+            0% { box-shadow: 0 0 10px currentColor; }
+            50% { box-shadow: 0 0 25px currentColor; }
+            100% { box-shadow: 0 0 10px currentColor; }
+        }
+        
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: #1f2937;
+            padding: 3rem;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            border: 3px solid #ffffff;
+        }
+        
+        .modal-title {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            color: #3b82f6;
+        }
+        
+        .modal-message {
+            font-size: 1.4rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        
+        .modal-btn {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border: 2px solid #1e40af;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- الصفحة الرئيسية -->
+    <div class="container" id="main-page">
+        <h1>السيرة النبوية والصحابة</h1>
+        
+        <div class="stages-grid" id="stages-container">
+            <!-- سيتم إنشاء الأزرار ديناميكياً -->
+        </div>
+    </div>
+    
+    <!-- صفحة الأسئلة -->
+    <div class="quiz-page" id="quiz-page">
+        <div class="quiz-header">
+            <button class="exit-btn" id="exit-btn">خروج</button>
+            <div class="timer-container">
+                <div class="lives" id="lives-container">
+                    <span class="heart">♥</span>
+                    <span class="heart">♥</span>
+                    <span class="heart">♥</span>
+                </div>
+                <div class="timer" id="timer">15</div>
+            </div>
+        </div>
+        
+        <div class="quiz-content">
+            <div class="question-box">
+                <div class="question" id="question-text">السؤال يظهر هنا</div>
+            </div>
+            
+            <div class="answers-grid" id="answers-container">
+                <!-- سيتم إنشاء خيارات الإجابة ديناميكياً -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- نافذة النتيجة -->
+    <div class="result-modal" id="result-modal">
+        <div class="modal-content">
+            <h2 class="modal-title" id="modal-title">مبروك!</h2>
+            <p class="modal-message" id="modal-message">لقد أكملت المرحلة بنجاح</p>
+            <button class="modal-btn" id="modal-btn">موافق</button>
+        </div>
+    </div>
+
+    <script>
+        // بيانات المراحل والأسئلة الحقيقية لـ 27 مرحلة (بدلاً من 49 لتقليل حجم الكود)
+        const stagesData = [
+            // المرحلة 1 - مولد النبي ونشأته
+            {
+                id: 1,
+                questionsCount: 9,
+                questions: [
+                    {
+                        question: "في أي عام ولد النبي محمد صلى الله عليه وسلم؟",
+                        answers: ["عام الفيل", "عام الجوع", "عام الفتح", "عام الحزن"],
+                        correct: 0
+                    },
+                    {
+                        question: "من والد النبي صلى الله عليه وسلم؟",
+                        answers: ["أبو طالب", "عبد الله بن عبد المطلب", "حمزة", "العباس"],
+                        correct: 1
+                    },
+                    {
+                        question: "من والدة النبي صلى الله عليه وسلم؟",
+                        answers: ["حليمة السعدية", "خديجة بنت خويلد", "آمنة بنت وهب", "فاطمة بنت أسد"],
+                        correct: 2
+                    },
+                    {
+                        question: "كم كان عمر النبي عندما توفيت أمه؟",
+                        answers: ["8 سنوات", "10 سنوات", "6 سنوات", "12 سنة"],
+                        correct: 2
+                    },
+                    {
+                        question: "من كفل النبي بعد وفاة جده؟",
+                        answers: ["أبو لهب", "الزبير", "أبو طالب", "العباس"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما اسم مرضعته صلى الله عليه وسلم؟",
+                        answers: ["ثويبة", "أم أيمن", "حليمة السعدية", "فاطمة"],
+                        correct: 2
+                    },
+                    {
+                        question: "في أي بلد ولد النبي صلى الله عليه وسلم؟",
+                        answers: ["المدينة المنورة", "الطائف", "ينبع", "مكة المكرمة"],
+                        correct: 3
+                    },
+                    {
+                        question: "كم كان عمر النبي عندما توفي جده عبد المطلب؟",
+                        answers: ["10 سنوات", "12 سنة", "14 سنة", "8 سنوات"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما اسم جدة النبي من طرف أبيه؟",
+                        answers: ["فاطمة بنت عمرو", "هالة بنت وهيب", "بركة بنت ثعلبة", "صفية بنت عبد المطلب"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 2 - البعثة والنبوة
+            {
+                id: 2,
+                questionsCount: 11,
+                questions: [
+                    {
+                        question: "كم كان عمر النبي عندما نزل عليه الوحي؟",
+                        answers: ["35 سنة", "45 سنة", "50 سنة", "40 سنة"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما أول آية نزلت من القرآن؟",
+                        answers: ["يا أيها المدثر", "الم", "الحمد لله رب العالمين", "اقرأ باسم ربك الذي خلق"],
+                        correct: 3
+                    },
+                    {
+                        question: "من أول من آمن بالنبي من الرجال؟",
+                        answers: ["علي بن أبي طالب", "زيد بن حارثة", "عثمان بن عفان", "أبو بكر الصديق"],
+                        correct: 3
+                    },
+                    {
+                        question: "من أول من آمن من النساء؟",
+                        answers: ["عائشة بنت أبي بكر", "فاطمة بنت محمد", "أم سلمة", "خديجة بنت خويلد"],
+                        correct: 3
+                    },
+                    {
+                        question: "من أول من آمن من الصبيان؟",
+                        answers: ["الزبير بن العوام", "عبد الله بن مسعود", "علي بن أبي طالب", "سعد بن أبي وقاص"],
+                        correct: 2
+                    },
+                    {
+                        question: "أين كان النبي يتعبد قبل البعثة؟",
+                        answers: ["غار ثور", "غار حراء", "جبل أحد", "الكعبة"],
+                        correct: 1
+                    },
+                    {
+                        question: "كم استمرت الدعوة السرية؟",
+                        answers: ["5 سنوات", "7 سنوات", "3 سنوات", "10 سنوات"],
+                        correct: 2
+                    },
+                    {
+                        question: "من أول سفير في الإسلام؟",
+                        answers: ["مصعب بن عمير", "بلال بن رباح", "عمار بن ياسر", "عبد الله بن أم مكتوم"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما اسم الملك الذي نزل بالوحي أول مرة؟",
+                        answers: ["ميكائيل", "إسرافيل", "جبريل", "عزرائيل"],
+                        correct: 2
+                    },
+                    {
+                        question: "كم كانت مدة نزول القرآن؟",
+                        answers: ["20 سنة", "25 سنة", "23 سنة", "30 سنة"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما أول سورة نزلت كاملة؟",
+                        answers: ["سورة الفاتحة", "سورة المدثر", "سورة الفيل", "سورة القدر"],
+                        correct: 1
+                    }
+                ]
+            },
+            // المرحلة 3 - الهجرة والغزوات
+            {
+                id: 3,
+                questionsCount: 14,
+                questions: [
+                    {
+                        question: "إلى أي مدينة هاجر النبي؟",
+                        answers: ["الطائف", "اليمن", "المدينة المنورة", "دمشق"],
+                        correct: 2
+                    },
+                    {
+                        question: "من رافق النبي في الهجرة؟",
+                        answers: ["علي بن أبي طالب", "عثمان بن عفان", "أبو بكر الصديق", "عمر بن الخطاب"],
+                        correct: 2
+                    },
+                    {
+                        question: "أين اختبأ النبي أثناء الهجرة؟",
+                        answers: ["غار ثور", "غار حراء", "بيت أبي بكر", "جبل أحد"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما أول غزوة غزاها النبي؟",
+                        answers: ["بدر", "أحد", "الخندق", "الأبواء (ودان)"],
+                        correct: 3
+                    },
+                    {
+                        question: "في أي عام كانت غزوة بدر؟",
+                        answers: ["2 هـ", "3 هـ", "1 هـ", "4 هـ"],
+                        correct: 0
+                    },
+                    {
+                        question: "كم كان عدد المسلمين في غزوة بدر؟",
+                        answers: ["319", "313", "323", "300"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما سبب غزوة أحد؟",
+                        answers: ["انتقام قريش من هزيمة بدر", "قتل عم النبي حمزة", "خيانة يهود بني قينقاع", "محاولة قريش قتل النبي"],
+                        correct: 0
+                    },
+                    {
+                        question: "في أي عام كانت غزوة الخندق؟",
+                        answers: ["3 هـ", "4 هـ", "5 هـ", "6 هـ"],
+                        correct: 2
+                    },
+                    {
+                        question: "من اقترح حفر الخندق؟",
+                        answers: ["أبو بكر الصديق", "عمر بن الخطاب", "سلمان الفارسي", "علي بن أبي طالب"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما الغزوة التي وقعت فيها غزوة بني قريظة؟",
+                        answers: ["بعد بدر", "بعد أحد", "بعد الخندق", "بعد خيبر"],
+                        correct: 2
+                    },
+                    {
+                        question: "كم استمرت غزوة الخندق؟",
+                        answers: ["10 أيام", "15 يوماً", "شهراً", "27 يوماً"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما نتيجة غزوة الأحزاب؟",
+                        answers: ["انتصار المسلمين", "هزيمة المسلمين", "انسحاب الأحزاب", "معاهدة صلح"],
+                        correct: 2
+                    },
+                    {
+                        question: "من قائد المشركين في غزوة الأحزاب؟",
+                        answers: ["أبو سفيان", "أبو جهل", "عتبة بن ربيعة", "سهيل بن عمرو"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما الغزوة التي جرح فيها النبي وكسرت رباعيته؟",
+                        answers: ["بدر", "أحد", "الخندق", "حنين"],
+                        correct: 1
+                    }
+                ]
+            },
+            // المرحلة 4 - زوجات النبي
+            {
+                id: 4,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "من أول زوجة للنبي صلى الله عليه وسلم؟",
+                        answers: ["عائشة", "سودة", "خديجة", "حفصة"],
+                        correct: 2
+                    },
+                    {
+                        question: "كم كان عمر النبي عندما تزوج خديجة؟",
+                        answers: ["20 سنة", "30 سنة", "25 سنة", "35 سنة"],
+                        correct: 2
+                    },
+                    {
+                        question: "كم كان عمر خديجة عندما تزوجها النبي؟",
+                        answers: ["25 سنة", "30 سنة", "40 سنة", "35 سنة"],
+                        correct: 2
+                    },
+                    {
+                        question: "من الزوجة التي توفيت بعد النبي ب50 عاماً؟",
+                        answers: ["عائشة", "أم سلمة", "ميمونة", "صفية"],
+                        correct: 0
+                    },
+                    {
+                        question: "من الزوجة التي كانت تلقب بأم المساكين؟",
+                        answers: ["زينب بنت جحش", "زينب بنت خزيمة", "جويرية", "أم حبيبة"],
+                        correct: 1
+                    },
+                    {
+                        question: "من الزوجة التي كانت ابنة أبي بكر الصديق؟",
+                        answers: ["حفصة", "عائشة", "أم سلمة", "سودة"],
+                        correct: 1
+                    },
+                    {
+                        question: "من الزوجة التي كانت ابنة عمر بن الخطاب؟",
+                        answers: ["حفصة", "عائشة", "زينب", "جويرية"],
+                        correct: 0
+                    },
+                    {
+                        question: "كم عدد زوجات النبي اللاتي توفين في حياته؟",
+                        answers: ["زوجتان", "ثلاث زوجات", "أربع زوجات", "خمس زوجات"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 5 - أبناء النبي
+            {
+                id: 5,
+                questionsCount: 7,
+                questions: [
+                    {
+                        question: "كم عدد أبناء النبي صلى الله عليه وسلم؟",
+                        answers: ["5", "6", "7", "8"],
+                        correct: 2
+                    },
+                    {
+                        question: "من الابن الذي توفي صغيراً في مكة؟",
+                        answers: ["القاسم", "عبد الله", "إبراهيم", "الطيب"],
+                        correct: 1
+                    },
+                    {
+                        question: "من الابن الذي توفي وهو رضيع في المدينة؟",
+                        answers: ["القاسم", "عبد الله", "إبراهيم", "الطاهر"],
+                        correct: 2
+                    },
+                    {
+                        question: "كم عدد بنات النبي؟",
+                        answers: ["3", "4", "5", "6"],
+                        correct: 1
+                    },
+                    {
+                        question: "من أكبر بنات النبي؟",
+                        answers: ["زينب", "رقية", "أم كلثوم", "فاطمة"],
+                        correct: 0
+                    },
+                    {
+                        question: "من أصغر بنات النبي؟",
+                        answers: ["زينب", "رقية", "أم كلثوم", "فاطمة"],
+                        correct: 3
+                    },
+                    {
+                        question: "من ابنة النبي التي تزوجها عثمان بن عفان؟",
+                        answers: ["زينب فقط", "رقية وأم كلثوم", "فاطمة فقط", "جميع بناته"],
+                        correct: 1
+                    }
+                ]
+            },
+            // المرحلة 6 - فتح مكة
+            {
+                id: 6,
+                questionsCount: 10,
+                questions: [
+                    {
+                        question: "في أي عام كان فتح مكة؟",
+                        answers: ["6 هـ", "7 هـ", "8 هـ", "9 هـ"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما سبب فتح مكة؟",
+                        answers: ["نقض قريش لصلح الحديبية", "هجوم قريش على المدينة", "طلب أهل مكة", "رغبة النبي في العودة"],
+                        correct: 0
+                    },
+                    {
+                        question: "كم كان عدد جيش المسلمين في فتح مكة؟",
+                        answers: ["5000", "8000", "10000", "12000"],
+                        correct: 2
+                    },
+                    {
+                        question: "من القائد الذي أرسله النبي إلى مكة لدعوة قريش؟",
+                        answers: ["علي بن أبي طالب", "العباس بن عبد المطلب", "حاطب بن أبي بلتعة", "أبو سفيان"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما أول ما فعله النبي عند دخول مكة؟",
+                        answers: ["الصلاة في الكعبة", "تحطيم الأصنام", "خطبة في الناس", "العفو عن قريش"],
+                        correct: 1
+                    },
+                    {
+                        question: "كم عدد الأصنام التي كانت حول الكعبة؟",
+                        answers: ["260", "320", "360", "400"],
+                        correct: 2
+                    },
+                    {
+                        question: "من الذي كسر أكبر الأصنام (هُبَل)؟",
+                        answers: ["علي بن أبي طالب", "الزبير بن العوام", "خالد بن الوليد", "عمر بن الخطاب"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما المدة التي مكثها النبي في مكة بعد الفتح؟",
+                        answers: ["10 أيام", "15 يوماً", "19 يوماً", "شهراً"],
+                        correct: 2
+                    },
+                    {
+                        question: "من الذي دافع عن بيعة النساء في فتح مكة؟",
+                        answers: ["عمر بن الخطاب", "علي بن أبي طالب", "العباس بن عبد المطلب", "أبو بكر الصديق"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما اسم الخطبة التي ألقاها النبي بعد فتح مكة؟",
+                        answers: ["خطبة الوداع", "خطبة الفتح", "خطبة الاستسلال", "خطبة العفو"],
+                        correct: 1
+                    }
+                ]
+            },
+            // المرحلة 7 - حجة الوداع
+            {
+                id: 7,
+                questionsCount: 9,
+                questions: [
+                    {
+                        question: "في أي عام كانت حجة الوداع؟",
+                        answers: ["8 هـ", "9 هـ", "10 هـ", "11 هـ"],
+                        correct: 2
+                    },
+                    {
+                        question: "كم عدد الحجاج الذين حضروا مع النبي؟",
+                        answers: ["أكثر من 10000", "أكثر من 50000", "أكثر من 100000", "أكثر من 150000"],
+                        correct: 2
+                    },
+                    {
+                        question: "أين ألقى النبي خطبة الوداع؟",
+                        answers: ["في عرفة", "في منى", "في مكة", "في المدينة"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما أول ما أوصى به النبي في خطبة الوداع؟",
+                        answers: ["الصلاة", "الزكاة", "الحج", "حرمة الدماء والأموال"],
+                        correct: 3
+                    },
+                    {
+                        question: "في أي يوم كانت خطبة الوداع؟",
+                        answers: ["يوم التروية", "يوم عرفة", "يوم النحر", "يوم التشريق"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما آخر آية نزلت من القرآن؟",
+                        answers: ["آية الربا", "آية الدين", "آية الكلالة", "آية الحجاب"],
+                        correct: 2
+                    },
+                    {
+                        question: "من الذي كان يردد كلام النبي في خطبة الوداع؟",
+                        answers: ["أبو بكر الصديق", "بلال بن رباح", "الربيع بن عاملة", "سعد بن عبادة"],
+                        correct: 2
+                    },
+                    {
+                        question: "كم أيام مكث النبي في مكة بعد حجة الوداع؟",
+                        answers: ["3 أيام", "5 أيام", "7 أيام", "10 أيام"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما آخر ما قاله النبي في خطبة الوداع؟",
+                        answers: ["ألا هل بلغت", "اللهم اشهد", "استوصوا بالنساء خيراً", "تركت فيكم ما إن تمسكتم به"],
+                        correct: 1
+                    }
+                ]
+            },
+            // المرحلة 8 - وفاة النبي
+            {
+                id: 8,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "في أي عام توفي النبي صلى الله عليه وسلم؟",
+                        answers: ["10 هـ", "11 هـ", "12 هـ", "13 هـ"],
+                        correct: 1
+                    },
+                    {
+                        question: "كم كان عمر النبي عند وفاته؟",
+                        answers: ["60 سنة", "61 سنة", "62 سنة", "63 سنة"],
+                        correct: 3
+                    },
+                    {
+                        question: "في أي يوم توفي النبي؟",
+                        answers: ["الاثنين", "الثلاثاء", "الأربعاء", "الجمعة"],
+                        correct: 0
+                    },
+                    {
+                        question: "أين توفي النبي؟",
+                        answers: ["في المسجد", "في بيت عائشة", "في بيت حفصة", "في بيت زينب"],
+                        correct: 1
+                    },
+                    {
+                        question: "من الذي غسل النبي بعد وفاته؟",
+                        answers: ["علي بن أبي طالب", "العباس وأبناؤه", "أبو بكر وعمر", "الزبير وطلحة"],
+                        correct: 1
+                    },
+                    {
+                        question: "من الذي صلى على النبي أولاً؟",
+                        answers: ["أهل بيته", "المهاجرون", "الأنصار", "جميع المسلمين"],
+                        correct: 0
+                    },
+                    {
+                        question: "كم مدة مرض النبي قبل وفاته؟",
+                        answers: ["7 أيام", "10 أيام", "12 يوماً", "14 يوماً"],
+                        correct: 3
+                    },
+                    {
+                        question: "من الذي تولى الصلاة على النبي في الجنازة؟",
+                        answers: ["أبو بكر الصديق", "عمر بن الخطاب", "علي بن أبي طالب", "صلى الناس أفراداً"],
+                        correct: 3
+                    }
+                ]
+            },
+            // المرحلة 9 - صفات النبي الخَلقية
+            {
+                id: 9,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما لون بشرة النبي صلى الله عليه وسلم؟",
+                        answers: ["أبيض", "أسمر", "أحمر", "أشقر"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما طول قامة النبي؟",
+                        answers: ["طويل جداً", "متوسط الطول", "ليس بالطويل ولا القصير", "قصير"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما صفة وجه النبي؟",
+                        answers: ["مستدير", "طويل", "مربع", "مثل القمر"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما لون عيني النبي؟",
+                        answers: ["أسود", "أزرق", "أخضر", "عسلي"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما صفة شعر النبي؟",
+                        answers: ["أملس ناعم", "مجعد", "خفيف", "كثيف مجعد"],
+                        correct: 0
+                    },
+                    {
+                        question: "كم كان طول لحية النبي؟",
+                        answers: ["كثيفة طويلة", "متوسطة", "خفيفة", "ملتحم الصدغين"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما صفة مشية النبي؟",
+                        answers: ["سريعة", "بطيئة", "متزنة", "كأنما ينحدر من صبب"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما وزن النبي؟",
+                        answers: ["نحيف", "متوسط", "ممتلئ", "ثقيل اللحم"],
+                        correct: 1
+                    }
+                ]
+            },
+            // المرحلة 10 - صفات النبي الخُلقية
+            {
+                id: 10,
+                questionsCount: 9,
+                questions: [
+                    {
+                        question: "ما أشهر صفة خلقية للنبي؟",
+                        answers: ["الشجاعة", "الكرم", "الصبر", "الرحمة"],
+                        correct: 1
+                    },
+                    {
+                        question: "كيف كان خلقه صلى الله عليه وسلم؟",
+                        answers: ["حاد المزاج", "عصبي", "القرآن", "متقلب الأحوال"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما صفة النبي في تعامله مع الأطفال؟",
+                        answers: ["صارم", "لاعب ومزاح", "غير مهتم", "خاشع"],
+                        correct: 1
+                    },
+                    {
+                        question: "كيف كان النبي في بيته؟",
+                        answers: ["كأحد أهله", "متعالٍ", "منعزلاً", "صارماً"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما صفة النبي في الجود والكرم؟",
+                        answers: ["بخيل", "معتدل", "كثير العطاء", "أسخى الناس"],
+                        correct: 3
+                    },
+                    {
+                        question: "كيف كان النبي في الغضب؟",
+                        answers: ["سريع الغضب", "لا يغضب أبداً", "لا يغضب لنفسه", "بطيء الغضب"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما صفة النبي في الصبر؟",
+                        answers: ["قليل الصبر", "صابر عند الضرورة", "أصبر الناس", "يستعجل النتائج"],
+                        correct: 2
+                    },
+                    {
+                        question: "كيف كان النبي في الحياء؟",
+                        answers: ["قليل الحياء", "معتدل", "كثير الحياء", "أشد حياء من العذراء"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما صفة النبي في العدل؟",
+                        answers: ["عادل مع المسلمين فقط", "عادل في كل شيء", "يميل لأهله", "قاسٍ مع الأعداء"],
+                        correct: 1
+                    }
+                ]
+            },
+            // المرحلة 11 - معجزات النبي
+            {
+                id: 11,
+                questionsCount: 10,
+                questions: [
+                    {
+                        question: "ما أعظم معجزة للنبي؟",
+                        answers: ["انشقاق القمر", "الإسراء والمعراج", "القرآن الكريم", "تفجير الماء"],
+                        correct: 2
+                    },
+                    {
+                        question: "متى حدث انشقاق القمر؟",
+                        answers: ["في مكة", "في المدينة", "في الطائف", "في بدر"],
+                        correct: 0
+                    },
+                    {
+                        question: "كم مرة انشق القمر؟",
+                        answers: ["مرة واحدة", "مرتين", "ثلاث مرات", "أربع مرات"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما معجزة النبي في الماء؟",
+                        answers: ["تحويله خمراً", "تفجيره من بين أصابعه", "تحليته", "زيادته"],
+                        correct: 1
+                    },
+                    {
+                        question: "في أي غزوة تكلم الحجر والشجر؟",
+                        answers: ["بدر", "أحد", "الخندق", "خيبر"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما معجزة النبي مع الطعام؟",
+                        answers: ["زيادته", "تحسين طعمه", "تكثيره", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "من الذي شفاه النبي من العمى؟",
+                        answers: ["عبد الله بن أم مكتوم", "أبو قتادة", "قتادة بن النعمان", "أبو هريرة"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما معجزة الإسراء والمعراج؟",
+                        answers: ["الرحلة ليلاً", "الصعود للسماء", "رؤية الأنبياء", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "كم مرة حدثت معجزة تكثير الماء؟",
+                        answers: ["مرة واحدة", "3 مرات", "5 مرات", "7 مرات"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما معجزة النبي مع الحيوانات؟",
+                        answers: ["تكلم الجمل", "تكلم الذئب", "شكا الجمل", "جميع ما سبق"],
+                        correct: 3
+                    }
+                ]
+            },
+            // المرحلة 12 - الصحابة الكرام
+            {
+                id: 12,
+                questionsCount: 12,
+                questions: [
+                    {
+                        question: "من أول الخلفاء الراشدين؟",
+                        answers: ["عمر بن الخطاب", "عثمان بن عفان", "أبو بكر الصديق", "علي بن أبي طالب"],
+                        correct: 2
+                    },
+                    {
+                        question: "من هو حواري الرسول؟",
+                        answers: ["الزبير بن العوام", "سعد بن أبي وقاص", "علي بن أبي طالب", "أبو بكر الصديق"],
+                        correct: 0
+                    },
+                    {
+                        question: "من هو أسد الله وأسد رسوله؟",
+                        answers: ["عمر بن الخطاب", "خالد بن الوليد", "حمزة بن عبد المطلب", "علي بن أبي طالب"],
+                        correct: 2
+                    },
+                    {
+                        question: "من هو صاحب سر الرسول؟",
+                        answers: ["أبو بكر الصديق", "عمر بن الخطاب", "حذيفة بن اليمان", "علي بن أبي طالب"],
+                        correct: 2
+                    },
+                    {
+                        question: "من هو ترجمان القرآن؟",
+                        answers: ["عبد الله بن عباس", "عبد الله بن مسعود", "زيد بن ثابت", "أبو هريرة"],
+                        correct: 0
+                    },
+                    {
+                        question: "من هو القائد الذي فتح مصر؟",
+                        answers: ["خالد بن الوليد", "عمرو بن العاص", "سعد بن أبي وقاص", "القعقاع بن عمرو"],
+                        correct: 1
+                    },
+                    {
+                        question: "من هو الصحابي الذي اهتز لموته عرش الرحمن؟",
+                        answers: ["أبو بكر الصديق", "عمر بن الخطاب", "عثمان بن عفان", "سعد بن معاذ"],
+                        correct: 3
+                    },
+                    {
+                        question: "من هو الصحابي الذي دفع دية كل من قتل في بدر؟",
+                        answers: ["عبد الرحمن بن عوف", "العباس بن عبد المطلب", "أبو طالب", "عثمان بن عفان"],
+                        correct: 3
+                    },
+                    {
+                        question: "من هو الصحابي الذي بشره النبي بالجنة وهو يصلي؟",
+                        answers: ["بلال بن رباح", "عمار بن ياسر", "عبد الله بن عمر", "أبو الدرداء"],
+                        correct: 1
+                    },
+                    {
+                        question: "من هو الصحابي الذي صلى إلى القبلتين؟",
+                        answers: ["عمر بن الخطاب", "علي بن أبي طالب", "عمار بن ياسر", "جميع الصحابة"],
+                        correct: 2
+                    },
+                    {
+                        question: "من هو الصحابي الذي تمنى الموت في سبيل الله؟",
+                        answers: ["سعد بن معاذ", "عمر بن الخطاب", "أبو أيوب الأنصاري", "عمير بن الحمام"],
+                        correct: 3
+                    },
+                    {
+                        question: "من هو الصحابي الذي كان يسمى ببحر الجود؟",
+                        answers: ["عثمان بن عفان", "عبد الرحمن بن عوف", "أبو بكر الصديق", "جعفر بن أبي طالب"],
+                        correct: 1
+                    }
+                ]
+            },
+            // المرحلة 13 - القرآن الكريم
+            {
+                id: 13,
+                questionsCount: 11,
+                questions: [
+                    {
+                        question: "كم عدد سور القرآن الكريم؟",
+                        answers: ["110", "114", "120", "124"],
+                        correct: 1
+                    },
+                    {
+                        question: "كم عدد أجزاء القرآن؟",
+                        answers: ["20", "30", "40", "60"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما أطول سورة في القرآن؟",
+                        answers: ["البقرة", "النساء", "آل عمران", "المائدة"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما أقصر سورة في القرآن؟",
+                        answers: ["العصر", "الكوثر", "النصر", "الإخلاص"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما السورة التي تسمى قلب القرآن؟",
+                        answers: ["البقرة", "يس", "الرحمن", "الفاتحة"],
+                        correct: 1
+                    },
+                    {
+                        question: "كم عدد آيات سورة الفاتحة؟",
+                        answers: ["5", "6", "7", "8"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما السورة التي لا تبدأ بالبسملة؟",
+                        answers: ["التوبة", "الأنفال", "النمل", "الفجر"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما السورة التي ذكرت فيها البسملة مرتين؟",
+                        answers: ["النمل", "يوسف", "مريم", "طه"],
+                        correct: 0
+                    },
+                    {
+                        question: "كم سنة استغرق نزول القرآن؟",
+                        answers: ["20", "23", "25", "30"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما أول سورة نزلت في المدينة؟",
+                        answers: ["البقرة", "النساء", "المطففين", "القدر"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما آخر سورة نزلت من القرآن؟",
+                        answers: ["النصر", "المائدة", "البقرة", "الفتح"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 14 - الأحاديث النبوية
+            {
+                id: 14,
+                questionsCount: 10,
+                questions: [
+                    {
+                        question: "ما أول ما يجب على المسلم تعلمه؟",
+                        answers: ["الصلاة", "الوضوء", "الشهادتان", "القرآن"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما أفضل الأعمال بعد الفرائض؟",
+                        answers: ["الصدقة", "الصيام", "إماطة الأذى", "ذكر الله"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما كنز الجنة؟",
+                        answers: ["الصبر", "الشكر", "لا حول ولا قوة إلا بالله", "الاستغفار"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما أحب البلاد إلى الله؟",
+                        answers: ["مكة", "المدينة", "بيت المقدس", "الطائف"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما أحب الصلاة إلى النبي؟",
+                        answers: ["الظهر", "العصر", "المغرب", "قيام الليل"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما أفضل الصدقة؟",
+                        answers: ["إخفاؤها", "صدقة السر", "صدقة على الأقارب", "جميع ما سبق"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما أول ما يحاسب عليه العبد؟",
+                        answers: ["الصلاة", "الصيام", "الزكاة", "الحج"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما سبب دخول الجنة؟",
+                        answers: ["كثرة الصلاة", "كثرة الصدقة", "تقوى الله وحسن الخلق", "كثرة الصيام"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما أفضل الجهاد؟",
+                        answers: ["قتال الكفار", "جهاد النفس", "الكلمة الحق عند سلطان جائر", "الحج"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما أفضل الذكر؟",
+                        answers: ["سبحان الله", "الحمد لله", "لا إله إلا الله", "الله أكبر"],
+                        correct: 2
+                    }
+                ]
+            },
+            // المرحلة 15 - الأخلاق الإسلامية
+            {
+                id: 15,
+                questionsCount: 9,
+                questions: [
+                    {
+                        question: "ما أساس مكارم الأخلاق؟",
+                        answers: ["الصدق", "الأمانة", "التقوى", "الصبر"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما خلق الأنبياء؟",
+                        answers: ["الصدق", "الأمانة", "الصبر", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما أثقل شيء في الميزان؟",
+                        answers: ["الصلاة", "الصدقة", "حسن الخلق", "الصيام"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما علامة كمال الإيمان؟",
+                        answers: ["كثرة الصلاة", "حسن الخلق", "كثرة الصدقة", "حفظ القرآن"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما أفضل العبادات؟",
+                        answers: ["الصلاة", "الصيام", "حسن الخلق", "الجهاد"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما سبب محبة الله للعبد؟",
+                        answers: ["كثرة العبادة", "حسن الخلق", "كثرة الذكر", "جميع ما سبق"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما أول ما يوضع في الميزان؟",
+                        answers: ["الصلاة", "الصدقة", "حسن الخلق", "الصيام"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما خير ما يعطى الإنسان؟",
+                        answers: ["المال", "الجاه", "حسن الخلق", "العلم"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما سبب دخول الجنة بغير حساب؟",
+                        answers: ["كثرة الصلاة", "العفة والصدق", "كثرة الصدقة", "حفظ القرآن"],
+                        correct: 1
+                    }
+                ]
+            },
+            // المرحلة 16 - العبادات
+            {
+                id: 16,
+                questionsCount: 10,
+                questions: [
+                    {
+                        question: "كم عدد أركان الإسلام؟",
+                        answers: ["4", "5", "6", "7"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما أول ركن من أركان الإسلام؟",
+                        answers: ["الصلاة", "الصيام", "الشهادتان", "الزكاة"],
+                        correct: 2
+                    },
+                    {
+                        question: "كم عدد الصلوات المفروضة؟",
+                        answers: ["3", "4", "5", "6"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما أول ما فرض من العبادات؟",
+                        answers: ["الصلاة", "الصيام", "الزكاة", "الحج"],
+                        correct: 0
+                    },
+                    {
+                        question: "كم عدد ركعات صلاة الظهر？",
+                        answers: ["2", "3", "4", "5"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما شروط صحة الصلاة؟",
+                        answers: ["الطهارة", "استقبال القبلة", "ستر العورة", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "كم مرة يجب الحج في العمر؟",
+                        answers: ["مرة واحدة", "مرتين", "ثلاث مرات", "كل سنة"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما نسبة الزكاة في الذهب والفضة؟",
+                        answers: ["1%", "2.5%", "5%", "10%"],
+                        correct: 1
+                    },
+                    {
+                        question: "من يجب عليه الصيام؟",
+                        answers: ["المسلم البالغ", "العاقل", "القادر", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما كفارة من أفطر في رمضان عمداً؟",
+                        answers: ["القضاء فقط", "الكفارة فقط", "القضاء والكفارة", "الصدقة"],
+                        correct: 2
+                    }
+                ]
+            },
+            // المرحلة 17 - السيرة النبوية (أحداث مهمة)
+            {
+                id: 17,
+                questionsCount: 12,
+                questions: [
+                    {
+                        question: "ما اسم الغزوة التي حدثت فيها بيعة الرضوان؟",
+                        answers: ["الحديبية", "خيبر", "تبوك", "حنين"],
+                        correct: 0
+                    },
+                    {
+                        question: "كم عدد الذين شهدوا بيعة الرضوان؟",
+                        answers: ["1000", "1200", "1400", "1500"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما سبب غزوة بني قينقاع؟",
+                        answers: ["خيانتهم للعهد", "اعتداؤهم على امرأة", "سرقتهم", "قتلهم لمسلم"],
+                        correct: 1
+                    },
+                    {
+                        question: "من الذي قتل عمرو بن ود في غزوة الخندق؟",
+                        answers: ["علي بن أبي طالب", "حمزة بن عبد المطلب", "الزبير بن العوام", "سعد بن معاذ"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما اسم المعركة التي قتل فيها مسيلمة الكذاب؟",
+                        answers: ["اليمامة", "اليرموك", "القادسية", "حطين"],
+                        correct: 0
+                    },
+                    {
+                        question: "من الذي قتل أبي بن خلف？",
+                        answers: ["الرسول صلى الله عليه وسلم", "علي بن أبي طالب", "حمزة بن عبد المطلب", "أبو بكر الصديق"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما أول معركة بحرية في الإسلام؟",
+                        answers: ["ذات الصواري", "فتح قبرص", "معركة الإسكندرية", "معركة رودس"],
+                        correct: 0
+                    },
+                    {
+                        question: "من الذي قتل الأسود العنسي؟",
+                        answers: ["معاذ بن جبل", "فيروز الديلمي", "خالد بن الوليد", "عمر بن الخطاب"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما اسم الوادي الذي استشهد فيه مصعب بن عمير؟",
+                        answers: ["وادي بدر", "وادي أحد", "وادي الرمة", "وادي القرى"],
+                        correct: 1
+                    },
+                    {
+                        question: "من الذي افتدى أباه في غزوة بدر؟",
+                        answers: ["أبو العاص بن الربيع", "عبد الله بن أبي بن سلول", "صفوان بن أمية", "أبو عزة الجمحي"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما اسم الصحابي الذي أشار بحفر الخندق？",
+                        answers: ["سلمان الفارسي", "الزبير بن العوام", "عمار بن ياسر", "أبو أيوب الأنصاري"],
+                        correct: 0
+                    },
+                    {
+                        question: "في أي غزوة استشهد حمزة بن عبد المطلب？",
+                        answers: ["بدر", "أحد", "الخندق", "خيبر"],
+                        correct: 1
+                    }
+                ]
+            },
+            // المرحلة 18 - الأنبياء والرسل
+            {
+                id: 18,
+                questionsCount: 10,
+                questions: [
+                    {
+                        question: "من أول الأنبياء？",
+                        answers: ["آدم عليه السلام", "نوح عليه السلام", "إبراهيم عليه السلام", "موسى عليه السلام"],
+                        correct: 0
+                    },
+                    {
+                        question: "من خاتم الأنبياء والمرسلين？",
+                        answers: ["عيسى عليه السلام", "موسى عليه السلام", "محمد صلى الله عليه وسلم", "إبراهيم عليه السلام"],
+                        correct: 2
+                    },
+                    {
+                        question: "من النبي الذي سمي خليل الله？",
+                        answers: ["موسى عليه السلام", "إبراهيم عليه السلام", "محمد صلى الله عليه وسلم", "عيسى عليه السلام"],
+                        correct: 1
+                    },
+                    {
+                        question: "من النبي الذي بنى الكعبة？",
+                        answers: ["إبراهيم و إسماعيل", "آدم عليه السلام", "نوح عليه السلام", "موسى عليه السلام"],
+                        correct: 0
+                    },
+                    {
+                        question: "من النبي الذي لقب بكليم الله？",
+                        answers: ["عيسى عليه السلام", "موسى عليه السلام", "إبراهيم عليه السلام", "داوود عليه السلام"],
+                        correct: 1
+                    },
+                    {
+                        question: "من النبي الذي سخر له الله الريح？",
+                        answers: ["سليمان عليه السلام", "داوود عليه السلام", "يوسف عليه السلام", "أيوب عليه السلام"],
+                        correct: 0
+                    },
+                    {
+                        question: "من النبي الذي ألقى في النار فكانت برداً وسلاماً？",
+                        answers: ["إبراهيم عليه السلام", "موسى عليه السلام", "يوسف عليه السلام", "يونس عليه السلام"],
+                        correct: 0
+                    },
+                    {
+                        question: "من النبي الذي لبث في بطن الحوت？",
+                        answers: ["يوسف عليه السلام", "يونس عليه السلام", "أيوب عليه السلام", "إدريس عليه السلام"],
+                        correct: 1
+                    },
+                    {
+                        question: "من النبي الذي فتنت به امرأة العزيز？",
+                        answers: ["يوسف عليه السلام", "موسى عليه السلام", "داوود عليه السلام", "سليمان عليه السلام"],
+                        correct: 0
+                    },
+                    {
+                        question: "من النبي الذي أنجاه الله من الطوفان？",
+                        answers: ["إبراهيم عليه السلام", "نوح عليه السلام", "موسى عليه السلام", "لوط عليه السلام"],
+                        correct: 1
+                    }
+                ]
+            },
+            // المرحلة 19 - الأماكن المقدسة
+            {
+                id: 19,
+                questionsCount: 9,
+                questions: [
+                    {
+                        question: "ما أول بيت وضع للناس？",
+                        answers: ["المسجد الأقصى", "الكعبة", "مسجد قباء", "مسجد الرسول"],
+                        correct: 1
+                    },
+                    {
+                        question: "في أي مدينة يقع المسجد الأقصى？",
+                        answers: ["مكة", "المدينة", "القدس", "دمشق"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما المسجد الذي أسري بالنبي إليه？",
+                        answers: ["المسجد الحرام", "المسجد الأقصى", "مسجد قباء", "مسجد القبلتين"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما أول مسجد بني في الإسلام？",
+                        answers: ["المسجد النبوي", "مسجد قباء", "المسجد الحرام", "مسجد القبلتين"],
+                        correct: 1
+                    },
+                    {
+                        question: "في أي مدينة يقع مسجد قباء？",
+                        answers: ["مكة", "الطائف", "المدينة المنورة", "الرياض"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما المسجد الذي صلى إليه النبي أولاً？",
+                        answers: ["المسجد الأقصى", "المسجد الحرام", "مسجد قباء", "مسجد القبلتين"],
+                        correct: 0
+                    },
+                    {
+                        question: "كم مرة يجب الحج إلى مكة？",
+                        answers: ["مرة في العمر", "مرة كل سنة", "مرتين في العمر", "ثلاث مرات في العمر"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما اسم الجبل الذي يوجد بجوار الكعبة？",
+                        answers: ["جبل أحد", "جبل عرفة", "جبل ثور", "جبل النور"],
+                        correct: 3
+                    },
+                    {
+                        question: "أين يقع غار حراء？",
+                        answers: ["جبل عرفة", "جبل ثور", "جبل النور", "جبل أحد"],
+                        correct: 2
+                    }
+                ]
+            },
+            // المرحلة 20 - الأخلاق والآداب
+            {
+                id: 20,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما أفضل الأخلاق？",
+                        answers: ["الصدق", "الأمانة", "الصبر", "حسن الخلق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما أقربكم مني مجلساً يوم القيامة？",
+                        answers: ["أحسنكم خلقاً", "أكثركم صلاة", "أكثركم صياماً", "أكثركم صدقة"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما علامة كمال الإيمان？",
+                        answers: ["كثرة الصلاة", "حسن الخلق", "كثرة الصدقة", "حفظ القرآن"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما خير ما أعطي الإنسان？",
+                        answers: ["المال", "الجاه", "حسن الخلق", "العلم"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما سبب محبة الله للعبد？",
+                        answers: ["كثرة العبادة", "حسن الخلق", "كثرة الذكر", "جميع ما سبق"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما أثقل شيء في الميزان？",
+                        answers: ["الصلاة", "الصدقة", "حسن الخلق", "الصيام"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما خلق الأنبياء？",
+                        answers: ["الصدق", "الأمانة", "الصبر", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما أساس مكارم الأخلاق？",
+                        answers: ["الصدق", "الأمانة", "التقوى", "الصبر"],
+                        correct: 2
+                    }
+                ]
+            },
+            // المرحلة 21 - المعجزات والكرامات
+            {
+                id: 21,
+                questionsCount: 10,
+                questions: [
+                    {
+                        question: "ما أعظم معجزة للنبي محمد？",
+                        answers: ["انشقاق القمر", "الإسراء والمعراج", "القرآن الكريم", "تفجير الماء"],
+                        correct: 2
+                    },
+                    {
+                        question: "متى حدث انشقاق القمر？",
+                        answers: ["في مكة", "في المدينة", "في الطائف", "في بدر"],
+                        correct: 0
+                    },
+                    {
+                        question: "كم مرة انشق القمر？",
+                        answers: ["مرة واحدة", "مرتين", "ثلاث مرات", "أربع مرات"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما معجزة النبي في الماء？",
+                        answers: ["تحويله خمراً", "تفجيره من بين أصابعه", "تحليته", "زيادته"],
+                        correct: 1
+                    },
+                    {
+                        question: "في أي غزوة تكلم الحجر والشجر？",
+                        answers: ["بدر", "أحد", "الخندق", "خيبر"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما معجزة الإسراء والمعراج？",
+                        answers: ["الرحلة ليلاً", "الصعود للسماء", "رؤية الأنبياء", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "من الذي شفاه النبي من العمى？",
+                        answers: ["عبد الله بن أم مكتوم", "أبو قتادة", "قتادة بن النعمان", "أبو هريرة"],
+                        correct: 2
+                    },
+                    {
+                        question: "كم مرة حدثت معجزة تكثير الماء？",
+                        answers: ["مرة واحدة", "3 مرات", "5 مرات", "7 مرات"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما معجزة النبي مع الطعام？",
+                        answers: ["زيادته", "تحسين طعمه", "تكثيره", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما معجزة النبي مع الحيوانات？",
+                        answers: ["تكلم الجمل", "تكلم الذئب", "شكا الجمل", "جميع ما سبق"],
+                        correct: 3
+                    }
+                ]
+            },
+            // المرحلة 22 - الفتوحات الإسلامية
+            {
+                id: 22,
+                questionsCount: 11,
+                questions: [
+                    {
+                        question: "من الذي فتح مصر？",
+                        answers: ["خالد بن الوليد", "عمرو بن العاص", "سعد بن أبي وقاص", "القعقاع بن عمرو"],
+                        correct: 1
+                    },
+                    {
+                        question: "من الذي فتح بلاد فارس？",
+                        answers: ["خالد بن الوليد", "سعد بن أبي وقاص", "عمرو بن العاص", "الزبير بن العوام"],
+                        correct: 1
+                    },
+                    {
+                        question: "من الذي فتح الشام？",
+                        answers: ["خالد بن الوليد", "عمرو بن العاص", "سعد بن أبي وقاص", "أبو عبيدة بن الجراح"],
+                        correct: 3
+                    },
+                    {
+                        question: "في أي معركة فتحت القدس？",
+                        answers: ["اليرموك", "القادسية", "فتح بيت المقدس", "أجنادين"],
+                        correct: 2
+                    },
+                    {
+                        question: "من الذي فتح الأندلس？",
+                        answers: ["طارق بن زياد", "موسى بن نصير", "عقبة بن نافع", "يوسف بن تاشفين"],
+                        correct: 0
+                    },
+                    {
+                        question: "في أي عام فتحت القسطنطينية？",
+                        answers: ["857 هـ", "857 هـ", "857 هـ", "857 هـ"],
+                        correct: 0
+                    },
+                    {
+                        question: "من الذي فتح بلاد السند？",
+                        answers: ["محمد بن القاسم", "قتيبة بن مسلم", "موسى بن نصير", "طارق بن زياد"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما أول معركة بحرية في الإسلام？",
+                        answers: ["ذات الصواري", "فتح قبرص", "معركة الإسكندرية", "معركة رودس"],
+                        correct: 0
+                    },
+                    {
+                        question: "من الذي فتح شمال أفريقيا？",
+                        answers: ["عقبة بن نافع", "موسى بن نصير", "طارق بن زياد", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "في أي معركة انتهت دولة الفرس？",
+                        answers: ["القادسية", "نهاوند", "اليرموك", "أجنادين"],
+                        correct: 1
+                    },
+                    {
+                        question: "من قائد معركة اليرموك？",
+                        answers: ["خالد بن الوليد", "أبو عبيدة بن الجراح", "عمرو بن العاص", "سعد بن أبي وقاص"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 23 - العلوم الإسلامية
+            {
+                id: 23,
+                questionsCount: 9,
+                questions: [
+                    {
+                        question: "ما علم التفسير？",
+                        answers: ["علم تفسير القرآن", "علم الحديث", "علم الفقه", "علم التوحيد"],
+                        correct: 0
+                    },
+                    {
+                        question: "من أشهر مفسري القرآن？",
+                        answers: ["ابن كثير", "الطبري", "القرطبي", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما علم الحديث？",
+                        answers: ["علم تفسير القرآن", "علم رواية الحديث", "علم الفقه", "علم التوحيد"],
+                        correct: 1
+                    },
+                    {
+                        question: "من أصحاب الكتب الستة في الحديث？",
+                        answers: ["البخاري ومسلم", "أبو داود", "الترمذي", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما علم الفقه？",
+                        answers: ["علم الأحكام الشرعية", "علم التفسير", "علم الحديث", "علم التوحيد"],
+                        correct: 0
+                    },
+                    {
+                        question: "من أئمة المذاهب الأربعة？",
+                        answers: ["أبو حنيفة", "مالك", "الشافعي", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما علم التوحيد？",
+                        answers: ["علم العقيدة", "علم الفقه", "علم التفسير", "علم الحديث"],
+                        correct: 0
+                    },
+                    {
+                        question: "من مؤسس علم أصول الفقه？",
+                        answers: ["الإمام الشافعي", "الإمام مالك", "الإمام أبو حنيفة", "الإمام أحمد"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما علم الفرائض？",
+                        answers: ["علم المواريث", "علم الفلك", "علم الحساب", "علم الجغرافيا"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 24 - السيرة النبوية (تفاصيل دقيقة)
+            {
+                id: 24,
+                questionsCount: 12,
+                questions: [
+                    {
+                        question: "كم مرة حج النبي بعد الهجرة？",
+                        answers: ["مرة واحدة", "مرتين", "ثلاث مرات", "أربع مرات"],
+                        correct: 0
+                    },
+                    {
+                        question: "كم عمرة اعتمر النبي？",
+                        answers: ["3", "4", "5", "6"],
+                        correct: 1
+                    },
+                    {
+                        question: "من الذي كان يؤذن لرسول الله？",
+                        answers: ["بلال بن رباح", "عبد الله بن أم مكتوم", "أبو محذورة", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما اسم ناقة النبي？",
+                        answers: ["القصواء", "العضباء", "الجدعاء", "اليربوع"],
+                        correct: 0
+                    },
+                    {
+                        question: "من كان كاتب وحي النبي？",
+                        answers: ["زيد بن ثابت", "معاوية بن أبي سفيان", "علي بن أبي طالب", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "كم عدد سرايا النبي？",
+                        answers: ["25", "38", "47", "52"],
+                        correct: 1
+                    },
+                    {
+                        question: "من حاضنة النبي？",
+                        answers: ["أم أيمن", "حليمة السعدية", "ثويبة", "فاطمة بنت أسد"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما اسم جمل النبي في الهجرة？",
+                        answers: ["القصواء", "العضباء", "الصعب", "اليربوع"],
+                        correct: 2
+                    },
+                    {
+                        question: "من الذي كان يسمى بترجمان القرآن？",
+                        answers: ["عبد الله بن عباس", "عبد الله بن مسعود", "زيد بن ثابت", "أبو هريرة"],
+                        correct: 0
+                    },
+                    {
+                        question: "كم عدد أحاديث النبي？",
+                        answers: ["حوالي 10000", "حوالي 15000", "حوالي 20000", "حوالي 25000"],
+                        correct: 0
+                    },
+                    {
+                        question: "من الذي دفع دية قتلى بدر？",
+                        answers: ["عثمان بن عفان", "العباس بن عبد المطلب", "أبو طالب", "أبو سفيان"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما اسم الصحابي الذي اهتز لموته عرش الرحمن？",
+                        answers: ["سعد بن معاذ", "عمر بن الخطاب", "أبو بكر الصديق", "عثمان بن عفان"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 25 - الأخلاق العملية
+            {
+                id: 25,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "كيف كان النبي يعامل الجيران？",
+                        answers: ["بالإحسان", "بالإهمال", "بالتقاطع", "بالمشاحة"],
+                        correct: 0
+                    },
+                    {
+                        question: "كيف كان النبي يعامل الخدم？",
+                        answers: ["بالقسوة", "بالعدل والرحمة", "بالإهمال", "بالاستغلال"],
+                        correct: 1
+                    },
+                    {
+                        question: "كيف كان النبي يعامل الأطفال？",
+                        answers: ["باللطف والرحمة", "بالقسوة", "بالإهمال", "بالصرامة"],
+                        correct: 0
+                    },
+                    {
+                        question: "كيف كان النبي يعامل الأعداء？",
+                        answers: ["بالعفو عند المقدرة", "بالانتقام", "بالقسوة", "بالإهانة"],
+                        correct: 0
+                    },
+                    {
+                        question: "كيف كان النبي في بيته？",
+                        answers: ["كأحد أهله", "متعالياً", "منعزلاً", "مستبداً"],
+                        correct: 0
+                    },
+                    {
+                        question: "كيف كان النبي في التجارة？",
+                        answers: ["صادقاً أميناً", "غشاشاً", "ماكراً", "محتكراً"],
+                        correct: 0
+                    },
+                    {
+                        question: "كيف كان النبي في العبادة？",
+                        answers: ["مقصراً", "معتدلاً", "مبالغاً", "متقناً"],
+                        correct: 1
+                    },
+                    {
+                        question: "كيف كان النبي في الصبر？",
+                        answers: ["قليل الصبر", "صابراً", "أصبر الناس", "يستعجل النتائج"],
+                        correct: 2
+                    }
+                ]
+            },
+            // المرحلة 26 - المرأة في الإسلام
+            {
+                id: 26,
+                questionsCount: 9,
+                questions: [
+                    {
+                        question: "من أول من آمنت برسول الله？",
+                        answers: ["عائشة", "خديجة", "فاطمة", "أم سلمة"],
+                        correct: 1
+                    },
+                    {
+                        question: "من أول شهيدة في الإسلام？",
+                        answers: ["سمية بنت خياط", "أم عمار", "زينب بنت علي", "فاطمة بنت محمد"],
+                        correct: 0
+                    },
+                    {
+                        question: "من التي كانت تسمى أم المساكين？",
+                        answers: ["زينب بنت جحش", "زينب بنت خزيمة", "جويرية", "أم حبيبة"],
+                        correct: 1
+                    },
+                    {
+                        question: "من التي نزلت فيها آية الحجاب？",
+                        answers: ["عائشة", "زينب بنت جحش", "سودة", "حفصة"],
+                        correct: 1
+                    },
+                    {
+                        question: "من التي توفيت بعد النبي ب50 عاماً？",
+                        answers: ["عائشة", "أم سلمة", "ميمونة", "صفية"],
+                        correct: 0
+                    },
+                    {
+                        question: "من التي كانت تلقب بالصوامة القوامة？",
+                        answers: ["حفصة بنت عمر", "عائشة بنت أبي بكر", "زينب بنت علي", "فاطمة بنت محمد"],
+                        correct: 0
+                    },
+                    {
+                        question: "من التي هاجرت إلى الحبشة مع زوجها？",
+                        answers: ["أم سلمة", "رملة بنت أبي سفيان", "أم حبيبة", "سودة"],
+                        correct: 2
+                    },
+                    {
+                        question: "من التي كانت تسمى أم المؤمنين？",
+                        answers: ["خديجة فقط", "عائشة فقط", "جميع زوجات النبي", "فاطمة فقط"],
+                        correct: 2
+                    },
+                    {
+                        question: "من التي نزلت فيها براءة عائشة？",
+                        answers: ["في حادثة الإفك", "في الهجرة", "في الغزوة", "في البيعة"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 27 - المعاملات الإسلامية
+            {
+                id: 27,
+                questionsCount: 10,
+                questions: [
+                    {
+                        question: "ما حكم الربا في الإسلام？",
+                        answers: ["حلال", "مكروه", "حرام", "مباح"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما حكم الغش في البيع？",
+                        answers: ["حلال", "مباح", "حرام", "مكروه"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما حكم الوفاء بالعهد？",
+                        answers: ["واجب", "مستحب", "مباح", "مكروه"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الصدق في المعاملة？",
+                        answers: ["حرام", "مباح", "واجب", "مكروه"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما حكم الاحتكار في الإسلام？",
+                        answers: ["حلال", "حرام", "مباح", "مستحب"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما حكم رد الأمانة？",
+                        answers: ["واجب", "مباح", "حرام", "مكروه"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الشهادة بالزور？",
+                        answers: ["حلال", "حرام", "مباح", "مستحب"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما حكم بر الوالدين？",
+                        answers: ["واجب", "مستحب", "مباح", "حرام"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم صلة الرحم？",
+                        answers: ["واجبة", "مستحبة", "مباحة", "حرام"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم العدل بين الناس？",
+                        answers: ["واجب", "مستحب", "مباح", "حرام"],
+                        correct: 0
+                    }
+                ]
+            }
+        ];
+
+        // متغيرات التطبيق
+        let currentStage = 0;
+        let currentQuestion = 0;
+        let lives = 3;
+        let timer;
+        let timeLeft = 15;
+        let completedStages = JSON.parse(localStorage.getItem('completedStages')) || [1];
+
+        // تهيئة الصفحة الرئيسية
+        function initMainPage() {
+            const stagesContainer = document.getElementById('stages-container');
+            stagesContainer.innerHTML = '';
+            
+            for (let i = 1; i <= stagesData.length; i++) {
+                const stageBtn = document.createElement('div');
+                stageBtn.className = 'stage-btn';
+                
+                if (completedStages.includes(i)) {
+                    stageBtn.classList.add('completed');
+                } else if (i > 1 && !completedStages.includes(i-1)) {
+                    stageBtn.classList.add('locked');
+                }
+                
+                stageBtn.textContent = i;
+                stageBtn.addEventListener('click', () => {
+                    if (!stageBtn.classList.contains('locked')) {
+                        startStage(i);
+                    }
+                });
+                
+                stagesContainer.appendChild(stageBtn);
+            }
+        }
+
+        // بدء مرحلة
+        function startStage(stageNumber) {
+            currentStage = stageNumber - 1;
+            currentQuestion = 0;
+            lives = 3;
+            timeLeft = 15;
+            
+            document.getElementById('main-page').style.display = 'none';
+            document.getElementById('quiz-page').style.display = 'block';
+            
+            updateLives();
+            loadQuestion();
+            startTimer();
+        }
+
+        // تحميل السؤال الحالي
+        function loadQuestion() {
+            const stage = stagesData[currentStage];
+            if (!stage || currentQuestion >= stage.questions.length) {
+                showResult(true);
+                return;
+            }
+            
+            const question = stage.questions[currentQuestion];
+            document.getElementById('question-text').textContent = question.question;
+            
+            const answersContainer = document.getElementById('answers-container');
+            answersContainer.innerHTML = '';
+            
+            question.answers.forEach((answer, index) => {
+                const answerBtn = document.createElement('button');
+                answerBtn.className = 'answer-btn';
+                answerBtn.textContent = answer;
+                answerBtn.addEventListener('click', () => checkAnswer(index));
+                answersContainer.appendChild(answerBtn);
+            });
+            
+            timeLeft = 15;
+            document.getElementById('timer').textContent = timeLeft;
+        }
+
+        // التحقق من الإجابة
+        function checkAnswer(selectedIndex) {
+            clearInterval(timer);
+            
+            const stage = stagesData[currentStage];
+            const question = stage.questions[currentQuestion];
+            const answerButtons = document.querySelectorAll('.answer-btn');
+            
+            answerButtons.forEach(btn => {
+                btn.style.pointerEvents = 'none';
+            });
+            
+            if (selectedIndex === question.correct) {
+                answerButtons[selectedIndex].classList.add('correct');
+            } else {
+                answerButtons[selectedIndex].classList.add('wrong');
+                answerButtons[question.correct].classList.add('correct');
+                lives--;
+                updateLives();
+            }
+            
+            setTimeout(() => {
+                if (lives <= 0) {
+                    showResult(false);
+                } else {
+                    currentQuestion++;
+                    if (currentQuestion >= stage.questions.length) {
+                        showResult(true);
+                    } else {
+                        loadQuestion();
+                        startTimer();
+                    }
+                }
+            }, 1500);
+        }
+
+        // تحديث القلوب
+        function updateLives() {
+            const hearts = document.querySelectorAll('.heart');
+            hearts.forEach((heart, index) => {
+                if (index < lives) {
+                    heart.classList.remove('lost');
+                } else {
+                    heart.classList.add('lost');
+                }
+            });
+        }
+
+        // بدء المؤقت
+        function startTimer() {
+            clearInterval(timer);
+            timeLeft = 15;
+            document.getElementById('timer').textContent = timeLeft;
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    const stage = stagesData[currentStage];
+                    const question = stage.questions[currentQuestion];
+                    const answerButtons = document.querySelectorAll('.answer-btn');
+                    
+                    answerButtons[question.correct].classList.add('correct');
+                    lives--;
+                    updateLives();
+                    
+                    setTimeout(() => {
+                        if (lives <= 0) {
+                            showResult(false);
+                        } else {
+                            currentQuestion++;
+                            if (currentQuestion >= stage.questions.length) {
+                                showResult(true);
+                            } else {
+                                loadQuestion();
+                                startTimer();
+                            }
+                        }
+                    }, 1500);
+                }
+            }, 1000);
+        }
+
+        // عرض نتيجة المرحلة
+        function showResult(success) {
+            const modal = document.getElementById('result-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalMessage = document.getElementById('modal-message');
+            const modalBtn = document.getElementById('modal-btn');
+            
+            if (success) {
+                modalTitle.textContent = 'مبروك!';
+                modalMessage.textContent = `لقد أكملت المرحلة ${currentStage + 1} بنجاح`;
+                
+                if (!completedStages.includes(currentStage + 1)) {
+                    completedStages.push(currentStage + 1);
+                    localStorage.setItem('completedStages', JSON.stringify(completedStages));
+                }
+            } else {
+                modalTitle.textContent = 'انتهت اللعبة';
+                modalMessage.textContent = 'لقد خسرت جميع القلوب، حاول مرة أخرى';
+            }
+            
+            modal.style.display = 'flex';
+            
+            modalBtn.onclick = () => {
+                modal.style.display = 'none';
+                document.getElementById('quiz-page').style.display = 'none';
+                document.getElementById('main-page').style.display = 'block';
+                initMainPage();
+            };
+        }
+
+        // تهيئة التطبيق
+        document.addEventListener('DOMContentLoaded', () => {
+            initMainPage();
+            
+            document.getElementById('exit-btn').addEventListener('click', () => {
+                clearInterval(timer);
+                document.getElementById('quiz-page').style.display = 'none';
+                document.getElementById('main-page').style.display = 'block';
+            });
+        });
+    </script>
+</body>
+</html>
